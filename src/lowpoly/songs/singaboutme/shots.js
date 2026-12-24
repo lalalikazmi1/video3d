@@ -345,3 +345,5 @@ export const SHOTS = [
     } };
   }],
 ];
+
+export const flash = (t) => (t > 21.0 && t < 21.17 ? 0.85 : t >= 21.85 && t < 22.0 ? 1 - (t - 21.85) / 0.15 : 0);

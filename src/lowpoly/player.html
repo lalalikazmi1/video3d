@@ -10,7 +10,7 @@ canvas{display:block}
 <script type="module">
 import * as THREE from 'three';
 const song = new URLSearchParams(location.search).get('song');
-const { SHOTS, DURATION } = await import(`/src/lowpoly/songs/${song}/shots.js`);
+const MOD = await import(`/src/lowpoly/songs/${song}/shots.js`); const { SHOTS, DURATION } = MOD;
 const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 r.setPixelRatio(1); r.setSize(1080, 1920); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
 r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace; r.toneMappingExposure = 1.5;
@@ -30,7 +30,7 @@ window.renderAt = (t) => {
   shot.camera.rotateY(off);
   r.domElement.style.filter = k > 0 ? `blur(${(k * 14).toFixed(1)}px)` : 'none';
   // white flash for the gunshot shot
-  document.getElementById('flash').style.opacity = (i === 8 && t - a > 0.45 && t - a < 0.62) ? 0.85 : (i === 9 && t - a < 0.15 ? 1 - (t - a) / 0.15 : 0);
+  document.getElementById('flash').style.opacity = MOD.flash ? MOD.flash(t) : 0;
   r.render(shot.scene, shot.camera);
   return i;
 };
