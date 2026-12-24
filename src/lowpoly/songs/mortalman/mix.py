@@ -18,7 +18,6 @@ mus = np.zeros((N, 2), np.float32)
 for a, b, mood, inten, seed in [(0, 12.4, 'wonder', 0.5, 3), (12.4, 26.0, 'sad', 0.5, 5), (28.4, 52.7, 'calm', 0.45, 7), (63.6, 71.6, 'mystery', 0.4, 9), (76.0, T, 'hopeful', 0.45, 11)]:
     sec = fade(as_stereo(MUSIC.render_section(mood, inten, b - a + 0.4, seed=seed)), 0.3, 0.4)
     place(mus, sec[: secs(b - a + 0.4)], secs(a))
-mus[secs(26.0):secs(28.4)] *= np.linspace(1, 0, secs(28.4) - secs(26.0))[:, None] if False else 1
 duck = 1 - envelope(vo, 0.03, 0.4)[:N] * (1 - db(-10))
 d = np.ones(N, np.float32); d[: len(duck)] = duck
 out += mus * d[:, None] * db(-13)
