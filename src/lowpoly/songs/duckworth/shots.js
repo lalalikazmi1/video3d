@@ -75,7 +75,7 @@ export const SHOTS = [
     const rec = new THREE.Group(); s.add(rec);
     const disc = mesh(new THREE.CylinderGeometry(2.4, 2.4, 0.1, 24), '#1e1a26', { roughness: 0.25, metalness: 0.3 }); rec.add(disc);
     for (const rr of [2.1, 1.75, 1.45]) { const g = mesh(new THREE.TorusGeometry(rr, 0.02, 3, 24), '#4a4058'); g.rotation.x = Math.PI / 2; g.position.y = 0.06; rec.add(g); }
-    const lab = label('DUCKWORTH', { w: 2, h: 2, bg: '#d6a03a', fg: '#1d1d22', glow: 0.5 }); lab.scale.set(1, 1, 1.5); lab.rotation.x = -Math.PI / 2; lab.position.y = 0.08; rec.add(lab);
+    const lab = label('DUCKWORTH', { w: 2, h: 2, bg: '#d6a03a', fg: '#1d1d22', glow: 0.5 }); lab.scale.set(-1, 1, 1.5); lab.rotation.x = -Math.PI / 2; lab.position.y = 0.08; rec.add(lab);
     const c = cam(32);
     return { scene: s, camera: c, update(t) {
       rec.rotation.y = -t * 2.2; rec.position.y = -2 + ease(t / 0.8) * 2;
