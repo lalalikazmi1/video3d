@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;background:#1a1410;overflow:hidden}
+#labels{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:space-around;font:700 26px system-ui,sans-serif;color:#c9a8ff}
+#title{position:absolute;top:24px;width:100%;text-align:center;font:800 40px system-ui,sans-serif;color:#f4efe6}
+</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
+<body><div id="title">Cast: "Sing About Me, I'm Dying of Thirst"</div><div id="labels"></div>
+<script type="module">
+import * as THREE from 'three';
+import { buildCharacter, CAST } from '/src/lowpoly/characters.js';
+const W = 2400, H = 1100;
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setSize(W, H); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#2a1e16');
+const cam = new THREE.PerspectiveCamera(26, W / H, 0.1, 100); cam.position.set(0, 2.0, 15); cam.lookAt(0, 1.35, 0);
+scene.add(new THREE.HemisphereLight('#ffe9c8', '#2a1a10', 0.9));
+const key = new THREE.DirectionalLight('#ffe2b0', 2.2); key.position.set(4, 8, 6); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -10, right: 10, top: 6, bottom: -2 }); scene.add(key);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 20), new THREE.MeshStandardMaterial({ color: '#5a3e28', flatShading: true }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 12), new THREE.MeshStandardMaterial({ color: '#3a2a1e' })); wall.position.set(0, 6, -3); scene.add(wall);
+const keys = Object.keys(CAST); const n = keys.length; const lab = document.getElementById('labels');
+keys.forEach((k, i) => {
+  const c = buildCharacter(CAST[k]); c.position.x = (i - (n - 1) / 2) * 1.85; c.rotation.y = (i - (n - 1) / 2) * -0.06; scene.add(c);
+  const d = document.createElement('div'); d.style.width = (W / n) + 'px'; d.style.textAlign = 'center'; d.textContent = CAST[k].label; lab.appendChild(d);
+});
+r.render(scene, cam); window.__done = true;
+</script></body></html>
