@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { setFace, CAST } from '../../characters.js';
 import { B, put, mesh, lights, spot, street, car, stage, clamp, ease, rnd } from '../../sets.js';
-import { pose, char, cam, look, lerp3 } from '../../kit.js';
+import { pose, char, cam, look, lerp3, label } from '../../kit.js';
 
 export const DURATION = 48.4;
 
@@ -13,17 +13,6 @@ const CREW1 = { ...CAST.HOMIE, top: 'hoodie', topColor: '#22242c' };
 const CREW2 = { ...CAST.HOMIE, skin: '#7a4a2e', top: 'hoodie', topColor: '#3a2a22' };
 const YOUNG_K = { ...CAST.KENDRICK, hair: 'fade', beard: false, height: 0.92 };
 const KID_K = { ...CAST.KENDRICK, hair: 'fade', beard: false, topColor: '#3a8fd6', height: 0.58 };
-
-function label(text, { w = 4, h = 1, bg = '#c8282a', fg = '#fff4d0', font = 'bold 150px Arial Black, Arial', glow = 1.2 } = {}) {
-  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = Math.round(1024 * h / w);
-  const g = cv.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, cv.width, cv.height);
-  g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = font;
-  let fs = parseInt(font.match(/(\d+)px/)[1]); while (g.measureText(text).width > cv.width * 0.9 && fs > 20) { fs -= 6; g.font = font.replace(/\d+px/, fs + 'px'); }
-  g.fillText(text, cv.width / 2, cv.height / 2 + 6);
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.08), new THREE.MeshStandardMaterial({ map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: glow, flatShading: true }));
-  return m;
-}
 
 function chickenBox() {
   const g = new THREE.Group();

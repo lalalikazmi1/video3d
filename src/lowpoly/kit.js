@@ -51,3 +51,16 @@ export const DIST = 1.45; // pull every camera back for the 9:16 frame
 export const look = (c, p, t, d = DIST) => { c.position.set(t[0] + (p[0] - t[0]) * d, t[1] + (p[1] - t[1]) * d, t[2] + (p[2] - t[2]) * d); c.lookAt(...t); };
 export const lerp3 = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 
+
+// Glowing text sign (canvas texture on a thin box).
+export function label(text, { w = 4, h = 1, bg = '#c8282a', fg = '#fff4d0', font = 'bold 150px Arial Black, Arial', glow = 1.2 } = {}) {
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = Math.round(1024 * h / w);
+  const g = cv.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, cv.width, cv.height);
+  g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = font;
+  let fs = parseInt(font.match(/(\d+)px/)[1]); while (g.measureText(text).width > cv.width * 0.9 && fs > 20) { fs -= 6; g.font = font.replace(/\d+px/, fs + 'px'); }
+  g.fillText(text, cv.width / 2, cv.height / 2 + 6);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.08), new THREE.MeshStandardMaterial({ map: tex, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: glow, flatShading: true }));
+  return m;
+}
+
