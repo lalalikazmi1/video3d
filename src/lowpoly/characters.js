@@ -133,9 +133,10 @@ export function buildCharacter(spec) {
   add(head, ico(0.08, s.skin, 0), 0.4, 0, 0);
   add(head, box(0.1, 0.12, 0.08, s.skin), 0, -0.04, 0.38); // nose
   const eyes = [eye(head, -0.15, 0.06, 0.32), eye(head, 0.15, 0.06, 0.32)];
-  add(head, box(0.12, 0.03, 0.04, '#3a1a12'), 0, -0.18, 0.36); // mouth
-  add(head, box(0.14, 0.035, 0.04, s.hairColor), -0.15, 0.2, 0.36).rotation.z = 0.08; // brows
-  add(head, box(0.14, 0.035, 0.04, s.hairColor), 0.15, 0.2, 0.36).rotation.z = -0.08;
+  const mouth = add(head, box(0.12, 0.03, 0.04, '#3a1a12'), 0, -0.18, 0.36);
+  const browL = add(head, box(0.14, 0.035, 0.04, s.hairColor), -0.15, 0.2, 0.36);
+  const browR = add(head, box(0.14, 0.035, 0.04, s.hairColor), 0.15, 0.2, 0.36);
+  browL.rotation.z = 0.08; browR.rotation.z = -0.08;
   if (s.beard) {
     add(head, box(0.56, 0.18, 0.2, s.hairColor), 0, -0.3, 0.2);
     add(head, box(0.22, 0.05, 0.05, s.hairColor), 0, -0.12, 0.38);
@@ -149,7 +150,7 @@ export function buildCharacter(spec) {
   }
   hair(head, s.hair, s.hairColor);
 
-  root.userData.parts = { head, eyes, armL, armR, legL, legR };
+  root.userData.parts = { body, head, eyes, armL, armR, legL, legR, mouth, browL, browR };
   return root;
 }
 
@@ -164,3 +165,14 @@ export const CAST = {
   ELDER: { label: 'The elder (prayer)', skin: '#5e3824', hair: 'bun', hairColor: '#d8d4cc', glasses: true, dress: true, topColor: '#7a2a3a', scarf: '#e8e2d4', shoes: '#2a1a14', height: 0.92 },
   HOMIE: { label: 'The homies', skin: '#6e4228', hair: 'fade', top: 'jacket', topColor: '#2f4a3a', inner: '#d9d2c2', pants: '#1f2230', shoes: '#141414' },
 };
+
+// Facial expression: 'neutral' | 'sad' | 'angry' | 'shocked' | 'smile'
+export function setFace(c, kind) {
+  const { mouth, browL, browR } = c.userData.parts;
+  const B = { neutral: [0.08, 0], sad: [-0.35, 0.03], angry: [0.45, -0.03], shocked: [0.05, 0.06], smile: [0.1, 0.02] }[kind] || [0.08, 0];
+  browL.rotation.z = B[0]; browR.rotation.z = -B[0]; browL.position.y = browR.position.y = 0.2 + B[1];
+  mouth.scale.set(1, 1, 1); mouth.rotation.z = 0;
+  if (kind === 'shocked') mouth.scale.set(0.7, 3.2, 1);
+  if (kind === 'sad') mouth.scale.set(0.9, 1, 1);
+  if (kind === 'smile') mouth.scale.set(1.5, 1.6, 1);
+}
