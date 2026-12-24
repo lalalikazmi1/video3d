@@ -75,7 +75,8 @@ function hair(head, kind, color) {
 
 /**
  * spec: { skin, hair, hairColor, top, topColor, inner, pants, shoes,
- *         beard, glasses, scarf, dress, height }
+ *         beard, glasses, scarf, dress, height,
+ *         shades ('shutter'|'dark'), chain, backpack, mask, polo }
  * Returns a THREE.Group with named parts: head, eyes, armL, armR, legL, legR.
  * Feet stand on y = 0, facing +z.
  */
@@ -114,6 +115,9 @@ export function buildCharacter(spec) {
     }
   }
   if (s.scarf) add(body, cyl(0.24, 0.3, 0.14, s.scarf, 8), 0, torsoY + 0.5, 0);
+  if (s.polo) { add(body, box(0.5, 0.1, 0.46, s.polo), 0, torsoY + 0.47, 0); add(body, box(0.08, 0.25, 0.05, s.polo), 0, torsoY + 0.3, 0.22); }
+  if (s.chain) { const c = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.03, 4, 12), mat(s.chain)); c.rotation.x = 1.3; add(body, c, 0, torsoY + 0.3, 0.17); add(body, box(0.12, 0.14, 0.05, s.chain), 0, torsoY + 0.12, 0.24); }
+  if (s.backpack) { add(body, box(0.56, 0.7, 0.26, s.backpack), 0, torsoY, -0.34); for (const x of [-0.24, 0.24]) add(body, box(0.07, 0.6, 0.04, s.backpack), x, torsoY + 0.1, 0.22); }
 
   // arms (pivot at shoulder)
   const armL = new THREE.Group(); armL.position.set(-0.47, torsoY + 0.4, 0); body.add(armL);
@@ -148,6 +152,16 @@ export function buildCharacter(spec) {
     }
     add(head, box(0.08, 0.02, 0.02, '#2a2420'), 0, 0.08, 0.43);
   }
+  if (s.shades === 'shutter') {
+    add(head, box(0.62, 0.2, 0.03, s.shadeColor || '#f2f2f2'), 0, 0.06, 0.42);
+    for (let i = 0; i < 4; i++) add(head, box(0.6, 0.02, 0.04, '#111'), 0, 0.0 + i * 0.045 - 0.01, 0.44);
+  }
+  if (s.shades === 'dark') { for (const x of [-0.15, 0.15]) add(head, box(0.24, 0.13, 0.03, '#0a0a0c'), x, 0.06, 0.42); add(head, box(0.1, 0.02, 0.02, '#0a0a0c'), 0, 0.08, 0.43); }
+  if (s.mask) {
+    [...eyes, mouth, browL, browR].forEach((o) => { if (o.traverse) o.traverse((q) => { q.visible = false; }); else o.visible = false; });
+    add(head, ico(0.43, s.mask, 1)).scale.set(1, 1.08, 0.98);
+    for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI * 1.6 - 0.8 * Math.PI, y = ((i * 7) % 9) / 9 - 0.45; add(head, ico(0.035, '#e8f4ff', 0), Math.sin(a) * 0.42 * Math.cos(y), y * 0.8, Math.cos(a) * 0.42 * Math.cos(y)); }
+  }
   hair(head, s.hair, s.hairColor);
 
   root.userData.parts = { body, head, eyes, armL, armR, legL, legR, mouth, browL, browR };
@@ -176,3 +190,15 @@ export function setFace(c, kind) {
   if (kind === 'sad') mouth.scale.set(0.9, 1, 1);
   if (kind === 'smile') mouth.scale.set(1.5, 1.6, 1);
 }
+
+// Cast for the Kanye West stories. Stylised fan-art figures (era outfits), not likenesses.
+export const KANYE_CAST = {
+  KANYE_2003: { label: 'Kanye (Dropout era)', skin: '#6a3f26', hair: 'fade', hairColor: '#120d0a', top: 'tee', topColor: '#f2a0b8', polo: '#f2a0b8', backpack: '#c8282a', pants: '#3b4a7a', shoes: '#f2f2f2' },
+  KANYE_2007: { label: 'Kanye (Graduation era)', skin: '#6a3f26', hair: 'fade', hairColor: '#120d0a', top: 'jacket', topColor: '#7a2a8a', inner: '#f2f2f2', shades: 'shutter', chain: '#e0b13a', pants: '#2a2c36', shoes: '#f2f2f2' },
+  KANYE_2010: { label: 'Kanye (Twisted Fantasy era)', skin: '#6a3f26', hair: 'fade', hairColor: '#120d0a', beard: true, top: 'jacket', topColor: '#7a1a1e', inner: '#141414', chain: '#e0b13a', pants: '#141414', shoes: '#141414' },
+  KANYE_2013: { label: 'Kanye (Yeezus era)', skin: '#6a3f26', hair: 'fade', top: 'jacket', topColor: '#1a1a1e', inner: '#2a2a2e', mask: '#b8c8d8', pants: '#1a1a1e', shoes: '#c8c0b0' },
+  DONDA: { label: 'Donda West (his mother)', skin: '#7a4a2e', hair: 'bun', hairColor: '#d8d4cc', glasses: true, dress: true, topColor: '#c8a050', scarf: '#f2ece0', shoes: '#3a2a20', height: 0.93 },
+  YOUNG_KANYE: { label: 'Young Kanye (Chicago kid)', skin: '#6a3f26', hair: 'fade', top: 'tee', topColor: '#3a8fd6', pants: '#3b4a7a', shoes: '#f2f2f2', height: 0.62 },
+  DOCTOR: { label: 'The doctor', skin: '#e0b896', hair: 'fade', hairColor: '#5a3a20', glasses: true, top: 'jacket', topColor: '#f2f2f2', inner: '#7ab8d8', pants: '#7ab8d8', shoes: '#f2f2f2' },
+  LABEL_EXEC: { label: 'The record label', skin: '#c89070', hair: 'fade', hairColor: '#3a2a20', top: 'jacket', topColor: '#22242c', inner: '#f2f2f2', shades: 'dark', pants: '#22242c', shoes: '#141414' },
+};

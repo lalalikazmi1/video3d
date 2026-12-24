@@ -7,7 +7,9 @@ html,body{margin:0;background:#1a1410;overflow:hidden}
 <body><div id="title">Cast: "Sing About Me, I'm Dying of Thirst"</div><div id="labels"></div>
 <script type="module">
 import * as THREE from 'three';
-import { buildCharacter, CAST } from '/src/lowpoly/characters.js';
+import * as CH from '/src/lowpoly/characters.js';
+const { buildCharacter } = CH; const CAST = CH[new URLSearchParams(location.search).get('cast') || 'CAST'];
+const T = new URLSearchParams(location.search).get('title'); if (T) document.getElementById('title').textContent = T;
 const W = 2400, H = 1100;
 const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 r.setSize(W, H); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
