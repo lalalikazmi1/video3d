@@ -46,7 +46,7 @@ export function handPhone(c, R = true) {
   return ph;
 }
 
-export const cam = (fov = 35) => new THREE.PerspectiveCamera(fov, 1080 / 1920, 0.1, 200);
+export const cam = (fov = 35) => new THREE.PerspectiveCamera(fov, globalThis.ASPECT || 1080 / 1920, 0.1, 200);
 export const DIST = 1.45; // pull every camera back for the 9:16 frame
 export const look = (c, p, t, d = DIST) => { c.position.set(t[0] + (p[0] - t[0]) * d, t[1] + (p[1] - t[1]) * d, t[2] + (p[2] - t[2]) * d); c.lookAt(...t); };
 export const lerp3 = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);

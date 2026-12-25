@@ -4,11 +4,11 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 import { spawn } from 'child_process';
 const [song, out] = process.argv.slice(2);
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
-const fps = +arg('--fps', 24), t0s = +arg('--start', 0), t1s = arg('--end', null), stills = arg('--stills', null), scale = +arg('--scale', 1);
+const W = +arg('--w', 1080), H = +arg('--h', 1920), fps = +arg('--fps', 24), t0s = +arg('--start', 0), t1s = arg('--end', null), stills = arg('--stills', null), scale = +arg('--scale', 1);
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-const p = await b.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: scale });
+const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: scale });
 p.on('pageerror', (e) => console.log('ERR', e.message));
-await p.goto(`http://localhost:8765/src/lowpoly/player.html?song=${song}`);
+await p.goto(`http://localhost:8765/src/lowpoly/player.html?song=${song}&w=${W}&h=${H}`);
 await p.waitForFunction('window.__ready === true', null, { timeout: 60000 });
 const el = await p.$('#wrap');
 if (stills) {

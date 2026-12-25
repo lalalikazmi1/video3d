@@ -1,18 +1,19 @@
 <!doctype html><html><head><meta charset="utf-8"><style>
 html,body{margin:0;background:#000;overflow:hidden}
-#wrap{position:relative;width:1080px;height:1920px}
+#wrap{position:relative}
 canvas{display:block}
 #vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#black{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
 </style>
 <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script></head>
-<body><div id="wrap"><div id="vig"></div><div id="flash"></div></div>
+<body><div id="wrap"><div id="vig"></div><div id="flash"></div><div id="black"></div></div>
 <script type="module">
 import * as THREE from 'three';
-const song = new URLSearchParams(location.search).get('song');
+const Q = new URLSearchParams(location.search); const song = Q.get('song'); const W0 = +(Q.get('w') || 1080), H0 = +(Q.get('h') || 1920); globalThis.ASPECT = W0 / H0; const wrapEl = document.getElementById('wrap'); wrapEl.style.width = W0 + 'px'; wrapEl.style.height = H0 + 'px';
 const MOD = await import(`/src/lowpoly/songs/${song}/shots.js`); const { SHOTS, DURATION } = MOD;
 const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-r.setPixelRatio(1); r.setSize(1080, 1920); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+r.setPixelRatio(1); r.setSize(W0, H0); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
 r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace; r.toneMappingExposure = 1.5;
 document.getElementById('wrap').prepend(r.domElement);
 const cache = new Map();
@@ -30,7 +31,7 @@ window.renderAt = (t) => {
   shot.camera.rotateY(off);
   r.domElement.style.filter = k > 0 ? `blur(${(k * 14).toFixed(1)}px)` : 'none';
   // white flash for the gunshot shot
-  document.getElementById('flash').style.opacity = MOD.flash ? MOD.flash(t) : 0;
+  document.getElementById('flash').style.opacity = MOD.flash ? MOD.flash(t) : 0; document.getElementById('black').style.opacity = MOD.blackout ? MOD.blackout(t) : 0;
   r.render(shot.scene, shot.camera);
   return i;
 };
