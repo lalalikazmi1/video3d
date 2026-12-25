@@ -5,11 +5,12 @@ import { googly } from '../../brainrot/cast.js';
 const { CHAR, caption, pop, ease, put, box, mesh, rnd, aim, punchAt } = K;
 
 export const DURATION = 246.2;
+const AS = Math.min(1, (globalThis.ASPECT || 1.78) / 1.78 * 1.75);
 const BLUE = '#6ac8ff', PINK = '#ff5ab8', YEL = '#ffd23a', NIGHT = '#0a0a24';
 
 // ---------- templates ----------
 function addCap(s, text, o = {}) { if (!text) return null; const c = caption(text, { w: o.w || 4.2, h: o.h || 0.8, bg: o.bg || '#000', fg: o.fg || '#fff' }); c.traverse((m) => { if (m.material) { m.material.depthTest = false; m.material.depthWrite = false; } m.renderOrder = 999; }); s.add(c); c.userData.at = o.at ?? 0.05; c.userData.y = o.y ?? 3.6; return c; }
-function capUpd(c, t, cam) { if (!c) return; c.scale.setScalar(pop(t, c.userData.at)); const d = new THREE.Vector3(); cam.getWorldDirection(d); c.position.copy(cam.position).addScaledVector(d, 7); c.position.y += c.userData.y - 2.2; c.quaternion.copy(cam.quaternion); }
+function capUpd(c, t, cam) { if (!c) return; c.scale.setScalar(pop(t, c.userData.at) * AS); const d = new THREE.Vector3(); cam.getWorldDirection(d); c.position.copy(cam.position).addScaledVector(d, 7); c.position.y += c.userData.y - 2.2; c.quaternion.copy(cam.quaternion); }
 function setFor(s, kind) {
   if (kind === 'grass') { K.grass(s); }
   else if (kind === 'night') { s.background = new THREE.Color(NIGHT); K.grass(s, '#1a3a2a'); K.stars(s); }
@@ -32,7 +33,7 @@ const CH = (key, o = {}) => () => {
 const TXT = (lines, o = {}) => () => {
   const s = K.scene(o.bg || PINK); if (o.rays !== false) K.rays(s, o.a || YEL, o.b || '#ff7a2a'); if (o.confetti) K.confetti(s);
   const caps = lines.map((l, i) => { const c = caption(l, { w: o.w || 6, h: o.h || 1.2, bg: o.capBg || '#000', fg: i === lines.length - 1 ? (o.fg || YEL) : '#fff' }); put(s, c, 0, (lines.length - 1) * 0.75 - i * 1.5, 0); return c; });
-  const cam = K.camera(40); return { scene: s, camera: cam, update(t) { s.children.forEach((ch) => ch.userData.animate && ch.userData.animate(t)); caps.forEach((c, i) => { c.scale.setScalar(pop(t, 0.05 + i * (o.gap ?? 0.35))); c.rotation.z = Math.sin(t * 6 + i) * 0.03; }); aim(cam, [0, 0, 9 - t * 0.4], [0, 0, 0], t, o.shake || 0, punchAt(t, 0.05)); } };
+  const cam = K.camera(40); return { scene: s, camera: cam, update(t) { s.children.forEach((ch) => ch.userData.animate && ch.userData.animate(t)); caps.forEach((c, i) => { c.scale.setScalar(pop(t, 0.05 + i * (o.gap ?? 0.35)) * AS); c.rotation.z = Math.sin(t * 6 + i) * 0.03; }); aim(cam, [0, 0, 9 - t * 0.4], [0, 0, 0], t, o.shake || 0, punchAt(t, 0.05)); } };
 };
 // tiny town for scale shots
 function town(s, n = 9, dark = false) { const hs = [], ls = []; for (let i = 0; i < n; i++) { const h = K.house(['#f2a0c0', '#a0d8f2', '#f2e0a0', '#c0f2a0'][i % 4]); put(s, h, -12 + i * 3, 0, 2 + (i % 2) * 1.5); hs.push(h); const l = K.streetlight(); put(s, l, -10.5 + i * 3, 0, 4.4); ls.push(l); } const set = (night) => { hs.forEach((h) => h.userData.win.material.emissiveIntensity = night ? 1.2 : 0); ls.forEach((l) => l.userData.bulb.material.emissiveIntensity = night ? 2 : 0); }; set(dark); return set; }
