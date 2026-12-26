@@ -70,9 +70,9 @@ const L = [
   [174.34, () => T.calendar({ pages: [['SEPTEMBER', '7'], ['2008', 'VMAs']], flipEvery: 2.0, accent: '#2a2a7a' })],
   [179.72, () => S.taiko({})],
   [187.44, () => S.reviews({ items: [['KANYE...', INK, -2.2, 0.6, 0.05, 0.1], ['...SINGING?', RED, 2.0, 0.2, -0.06, 2.6]] })],
-  [192.18, () => T.chart({ entry: 'LOVE LOCKDOWN', from: 6, finalAt: 1.0 }), 3],
+  [192.18, () => T.chart({ entry: 'LOVE LOCKDOWN — PEAKED AT #3', from: 6, finalAt: 1.0, to: 3 })],
   [196.98, () => T.trackCard({ name: 'HEARTLESS', sub: 'A LOVER TURNED COLD', bg: '#141820', fg: ICE })],
-  [202.0, () => T.chart({ entry: 'HEARTLESS — PEAKED AT #2', from: 7, finalAt: 1.0 })],
+  [202.0, () => T.chart({ entry: 'HEARTLESS — PEAKED AT #2', from: 7, finalAt: 1.0, to: 2 })],
   // ---------- RELEASE ----------
   [206.56, () => T.calendar({ pages: [['NOVEMBER', '24'], ['2008', 'OUT NOW']], flipEvery: 2.2, accent: PINK })],
   [211.7, () => S.cover({})],

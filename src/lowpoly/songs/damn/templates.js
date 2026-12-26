@@ -48,13 +48,13 @@ export function agenda({ items, bg = INK }) {
   const c = cam(34);
   return { scene: s, camera: c, update(t, dur) { ls.forEach((g) => { const k = pop(t, g.userData.at, 0.25); g.position.x = -0.2 + (1 - k) * -10; }); baseCam(c, t, dur, [0, 0, 8.4], [0.3, 0, 7.8], [0, 0, 0]); } };
 }
-export function chart({ title: tt = 'BILLBOARD HOT 100', entry = 'HUMBLE.', from = 2, rows = 5, finalAt = 1.2 }) {
+export function chart({ title: tt = 'BILLBOARD HOT 100', entry = 'HUMBLE.', from = 2, rows = 5, finalAt = 1.2, to = 1 }) {
   const s = new THREE.Scene(); s.background = new THREE.Color('#0e0e14'); lights(s, { hemi: 1.0, keyI: 1.0 });
   const hd = txt(tt, { w: 5.5, h: 0.6, fg: GOLD, bg: '#0e0e14' }); put(s, hd, 0, 2.6, 0);
   const R = []; for (let i = 0; i < rows; i++) { const r = label(`${i + 1}    ● ● ● ● ● ● ●`, { w: 5.5, h: 0.62, bg: '#1e1e28', fg: '#5a5a70', glow: 0.5 }); put(s, r, 0, 1.6 - i * 0.75, 0); R.push(r); }
-  const e = label(`${entry}`, { w: 5.5, h: 0.66, bg: RED, fg: '#ffffff', glow: 1.0 }); put(s, e, 0, 0, 0.05); const num = label('#1', { w: 0.9, h: 0.66, bg: GOLD, fg: INK, glow: 0.8 }); put(s, num, -3.4, 1.6, 0.06);
+  const e = label(`${entry}`, { w: 5.5, h: 0.66, bg: RED, fg: '#ffffff', glow: 1.0 }); put(s, e, 0, 0, 0.05); const num = label('#' + to, { w: 0.9, h: 0.66, bg: GOLD, fg: INK, glow: 0.8 }); put(s, num, -3.4, 1.6 - (to - 1) * 0.75, 0.06);
   const c = cam(34);
-  return { scene: s, camera: c, update(t, dur) { const k = ease((t - finalAt) / 0.6); const y = (1.6 - (from - 1) * 0.75) * (1 - k) + 1.6 * k; e.position.y = y; R.forEach((r, i) => { const rank = i + 1; r.visible = !(Math.abs(r.position.y - y) < 0.3); }); num.scale.setScalar(pop(t, finalAt + 0.6, 0.15)); baseCam(c, t, dur, [0, 0.6, 9], [0, 0.7, 8.2], [0, 0.6, 0]); } };
+  return { scene: s, camera: c, update(t, dur) { const k = ease((t - finalAt) / 0.6); const y = (1.6 - (from - 1) * 0.75) * (1 - k) + (1.6 - (to - 1) * 0.75) * k; e.position.y = y; R.forEach((r, i) => { const rank = i + 1; r.visible = !(Math.abs(r.position.y - y) < 0.3); }); num.scale.setScalar(pop(t, finalAt + 0.6, 0.15)); baseCam(c, t, dur, [0, 0.6, 9], [0, 0.7, 8.2], [0, 0.6, 0]); } };
 }
 export function counter({ to = 603000, title: tt = 'FIRST-WEEK UNITS', sub = 'BIGGEST DEBUT OF 2017 (AT THE TIME)' }) {
   const s = new THREE.Scene(); s.background = new THREE.Color('#0e0e14'); lights(s, { hemi: 1.0, keyI: 1.0 });
