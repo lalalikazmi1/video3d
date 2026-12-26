@@ -1,0 +1,84 @@
+// "The AI songs" story Short (9:16). Factual; "reportedly" where reports are unconfirmed. Slip: "The Weekday".
+import * as THREE from 'three';
+import { setFace } from '../../characters.js';
+import { B, put, mesh, lights, spot, stage, clamp, ease, rnd } from '../../sets.js';
+import { pose, char, cam, look, lerp3, label } from '../../kit.js';
+
+export const DURATION = 80.8;
+const SIL = { skin: '#0c0a0e', hair: 'fade', hairColor: '#0c0a0e', top: 'jacket', topColor: '#0c0a0e', inner: '#0c0a0e', pants: '#0c0a0e', shoes: '#0c0a0e' };
+const ROCK = [{ skin: '#e8c4a4', hair: 'long', hairColor: '#5a3a1a', top: 'jacket', topColor: '#6a3a2a', inner: '#e8d8b8', pants: '#3a3a5a', shoes: '#2a1a0a' }, { skin: '#e0b898', hair: 'fade', hairColor: '#2a1a0a', beard: true, top: 'tee', topColor: '#c8a060', pants: '#3a3a5a', shoes: '#2a1a0a' }, { skin: '#e8c0a0', hair: 'long', hairColor: '#c8a060', top: 'jacket', topColor: '#3a5a4a', inner: '#e8d8b8', pants: '#2a2a3a', shoes: '#2a1a0a' }, { skin: '#d8b090', hair: 'fade', hairColor: '#141218', top: 'tee', topColor: '#7a2a3a', pants: '#2a2a3a', shoes: '#2a1a0a' }];
+const HUMAN = { skin: '#7a4a2e', hair: 'fade', hairColor: '#1a120c', top: 'hoodie', topColor: '#c8a03a', pants: '#2a2a30', shoes: '#e8e2d4' };
+const CYAN = '#3af0ff', GREEN = '#3ad06a', INK = '#0c0e14', RED = '#e02a3a', GOLD = '#e0b13a';
+const pop = (t, at, d = 0.18) => ease((t - at) / d);
+const txt = (s, o = {}) => label(s, { w: o.w || 2.2, h: o.h || 0.5, bg: o.bg || INK, fg: o.fg || '#ffffff', glow: o.glow ?? 1.1, font: o.font || 'bold 150px Arial Black, Arial' });
+function plain(bg) { const s = new THREE.Scene(); s.background = new THREE.Color(bg); lights(s, { hemi: 1.0, keyI: 1.0 }); return s; }
+function caps(s, list) { return list.map(([w, y, at, o = {}]) => { const l = txt(w, o); put(s, l, o.x || 0, y, o.z ?? 0.3); l.userData.at = at; return l; }); }
+const capUpd = (ls, t) => ls.forEach((l) => l.scale.setScalar(pop(t, l.userData.at)));
+function grid(s) { for (let i = -10; i <= 10; i++) { put(s, B(0.02, 0.01, 30, CYAN, { emissive: CYAN, emissiveIntensity: 0.5 }), i, 0.01, 0); put(s, B(30, 0.01, 0.02, CYAN, { emissive: CYAN, emissiveIntensity: 0.5 }), 0, 0.01, i); } }
+function robot(col = '#c8ccd4') { const g = new THREE.Group(); put(g, B(0.8, 1.0, 0.5, col, { metalness: 0.6, roughness: 0.3 }), 0, 1.1, 0); const h = new THREE.Group(); put(g, h, 0, 1.95, 0); put(h, B(0.6, 0.5, 0.5, col, { metalness: 0.6, roughness: 0.3 })); const eyes = [-0.13, 0.13].map((x) => put(h, B(0.1, 0.08, 0.02, CYAN, { emissive: CYAN, emissiveIntensity: 2 }), x, 0.05, 0.26)); put(h, B(0.02, 0.25, 0.02, '#888'), 0, 0.37, 0); put(h, mesh(new THREE.SphereGeometry(0.05, 6, 4), RED, { emissive: RED, emissiveIntensity: 1.5 }), 0, 0.5, 0);
+  for (const x of [-0.55, 0.55]) put(g, B(0.18, 0.8, 0.18, col, { metalness: 0.6 }), x, 1.1, 0); for (const x of [-0.2, 0.2]) put(g, B(0.22, 0.6, 0.22, col, { metalness: 0.6 }), x, 0.3, 0); g.userData = { h, eyes }; return g; }
+function phoneApp(s, title, x = 0, y = 1.4) { const g = new THREE.Group(); put(s, g, x, y, 0); put(g, B(1.5, 2.9, 0.1, '#111')); put(g, B(1.38, 2.7, 0.02, '#141414', { emissive: '#141414', emissiveIntensity: 0.5 }), 0, 0, 0.06); put(g, B(1.0, 1.0, 0.02, '#6a3a2a'), 0, 0.6, 0.08); put(g, txt(title, { w: 1.2, h: 0.24, bg: '#141414', glow: 0.6 }), 0, -0.1, 0.08); return g; }
+function counter(s, to, y, label0, o = {}) { let num = txt('0', { w: o.w || 2.0, h: 0.5, fg: o.fg || GREEN, bg: o.bg || INK }); put(s, num, 0, y, 0.3); let last = ''; return (t, at = 0.4, dur = 1.6) => { const v = Math.round(to * ease((t - at) / dur)).toLocaleString('en-US') + (label0 || ''); if (v !== last) { last = v; num.material = txt(v, { w: o.w || 2.0, h: 0.5, fg: o.fg || GREEN, bg: o.bg || INK }).material; } }; }
+
+const L = [
+  // HOOK: a rock band on stage dissolves into code
+  [0, () => { const s = new THREE.Scene(); s.background = new THREE.Color('#06060c'); lights(s, { hemi: 0.5, keyI: 0.5 }); stage(s); const band = ROCK.map((sp, i) => { const c = char(s, sp, -1.5 + i, 0, 0, 'smile'); c.position.y = 0.8; return c; }); spot(s, '#fff1d0', 200, [0, 12, 3], [0, 0.8, 0], 0.3);
+    const ls = caps(s, [['A POPULAR NEW BAND', 4.6, 0.1, { w: 2.4, h: 0.42 }], ['...DIDN\'T EXIST', 4.05, 2.4, { w: 2.2, h: 0.45, fg: CYAN }]]); const c = cam(40);
+    return { scene: s, camera: c, update(t) { band.forEach((b, i) => b.traverse((m) => { if (m.material && t > 2.4) { m.material.transparent = true; m.material.opacity = Math.max(0, 1 - (t - 2.4 - i * 0.15) * 1.5); if (!m.material.wireframe && t > 2.6) { m.material.emissive?.set(CYAN); m.material.emissiveIntensity = 0.6; } } })); capUpd(ls, t); look(c, [0, 2.8, 13 - t * 0.4], [0, 2.4, 0], 1); } }; }],
+  [4.26, () => { const s = plain('#0c0c14'); const ph = phoneApp(s, '♪ HEART ON MY SLEEVE', 0, 1.2); const ls = caps(s, [['2023', 3.4, 0.1, { w: 1.2, fg: GOLD }], ['WENT VIRAL 🔥', -0.6, 1.0, { w: 2.0, h: 0.45 }]]); const c = cam(36);
+    return { scene: s, camera: c, update(t) { ph.rotation.y = Math.sin(t) * 0.2; capUpd(ls, t); look(c, [0, 1.4, 8.4], [0, 1.4, 0], 1); } }; }],
+  [8.66, () => { const s = plain('#0a0a12'); const a = char(s, SIL, -0.9, 0, 0.3, 'neutral'); const b = char(s, SIL, 0.9, 0, -0.3, 'neutral'); const ls = caps(s, [['SOUNDED LIKE', 4.6, 0.1, { w: 2.0, h: 0.4 }], ['DRAKE', 3.95, 0.5, { w: 1.4, h: 0.38, x: -0.9, bg: '#2a4ac8' }], ['THE WEEKDAY', 3.95, 1.0, { w: 1.6, h: 0.38, x: 0.95, bg: '#8a1a2a' }], ['NEITHER SANG IT ❌', 0.0, 2.6, { w: 2.3, h: 0.45, bg: RED, z: 1.2 }]]); const c = cam(38);
+    return { scene: s, camera: c, update(t) { capUpd(ls, t); look(c, [0, 2.4, 9.6 - t * 0.2], [0, 2.2, 0], 1); } }; }],
+  [13.46, () => { const s = plain('#06101a'); grid(s); const r = robot(); s.add(r); const ls = caps(s, [['MADE WITH AI 🤖', 3.6, 0.2, { w: 2.2, h: 0.45, fg: CYAN }], ['PULLED FROM STREAMING', 3.0, 2.0, { w: 2.4, h: 0.4, bg: RED }]]); const c = cam(38);
+    return { scene: s, camera: c, update(t) { r.userData.h.rotation.y = Math.sin(t * 2) * 0.4; r.userData.eyes.forEach((e) => e.scale.y = Math.sin(t * 3) > 0.95 ? 0.1 : 1); capUpd(ls, t); look(c, [0, 2.0, 7.6 - t * 0.2], [0, 1.8, 0], 1); } }; }],
+  [17.22, () => { const s = plain('#2a2a34'); const ls = caps(s, [['"A ONE-OFF"', 0.2, 0.1, { w: 2.2, h: 0.6, fg: '#9a94a6' }]]); const c = cam(34);
+    return { scene: s, camera: c, update(t) { capUpd(ls, t); look(c, [0, 0.2, 6.6 - t * 0.3], [0, 0.2, 0], 1); } }; }],
+  [19.04, () => { const s = new THREE.Scene(); s.background = new THREE.Color('#1a1008'); lights(s, { hemi: 0.8, keyI: 0.9, key: '#ffc080' }); put(s, B(40, 0.1, 40, '#3a2a1a'), 0, 0, 0); const band = ROCK.map((sp, i) => char(s, sp, -1.5 + i, 0, 0, 'neutral'));
+    const ls = caps(s, [['2025', 4.8, 0.1, { w: 1.2, fg: GOLD, bg: '#1a1008' }], ['THE VELVET SUNDOWN', 4.15, 0.6, { w: 2.4, h: 0.48, fg: '#ffe0b0', bg: '#5a2a1a' }]]); const c = cam(40);
+    return { scene: s, camera: c, update(t) { capUpd(ls, t); look(c, [0, 2.6, 13 - t * 0.2], [0, 2.2, 0], 1); } }; }],
+  [24.44, () => { const s = plain('#140c08'); const pol = []; for (let i = 0; i < 3; i++) { const g = new THREE.Group(); put(s, g, -0.9 + i * 0.9, 1.0 + (i % 2) * 0.2, -i * 0.05); g.rotation.z = (i - 1) * 0.12; put(g, B(1.0, 1.2, 0.02, '#f4ecd8')); put(g, B(0.86, 0.86, 0.02, ['#6a3a2a', '#3a4a3a', '#5a4a2a'][i]), 0, 0.1, 0.01); pol.push(g); }
+    const u = counter(s, 900000, -0.7, ' LISTENERS', { w: 2.4 }); const ls = caps(s, [['60s ROCK • MOODY PHOTOS', 2.6, 0.1, { w: 2.4, h: 0.38 }]]); const c = cam(36);
+    return { scene: s, camera: c, update(t) { pol.forEach((g, i) => g.scale.setScalar(pop(t, 0.2 + i * 0.3))); u(t, 2.6, 1.8); capUpd(ls, t); look(c, [0, 0.8, 8.2], [0, 0.7, 0], 1); } }; }],
+  [28.88, () => { const s = plain('#0a0a12'); const mg = new THREE.Group(); s.add(mg); const lens = mesh(new THREE.TorusGeometry(0.8, 0.1, 6, 20), '#c8c0b0', { metalness: 0.6 }); mg.add(lens); put(mg, B(0.18, 1.2, 0.18, '#5a3a22'), 0.85, -0.95, 0).rotation.z = 0.6; put(mg, mesh(new THREE.CircleGeometry(0.75, 20), '#aaddff', { transparent: true, opacity: 0.25 }), 0, 0, 0);
+    const ls = caps(s, [['SOMETHING STRANGE...', 1.6, 0.2, { w: 2.4, h: 0.45 }]]); const c = cam(34);
+    return { scene: s, camera: c, update(t) { mg.position.set(Math.sin(t * 1.5) * 0.6, Math.cos(t * 1.2) * 0.3, 0); capUpd(ls, t); look(c, [0, 0.6, 7], [0, 0.4, 0], 1); } }; }],
+  [31.9, () => { const s = plain('#14141c'); const ls = caps(s, [['NO INTERVIEWS ❌', 1.2, 0.1, { w: 2.2, h: 0.45 }], ['NO CONCERTS ❌', 0.4, 1.2, { w: 2.2, h: 0.45 }]]); const c = cam(34);
+    return { scene: s, camera: c, update(t) { capUpd(ls, t); look(c, [0, 0.8, 7], [0, 0.8, 0], 1); } }; }],
+  [34.34, () => { const s = plain('#140c08'); const g = new THREE.Group(); s.add(g); put(g, B(1.8, 2.2, 0.02, '#f4ecd8')); const img = B(1.6, 1.6, 0.02, '#5a3a2a', { emissive: CYAN, emissiveIntensity: 0 }); put(g, img, 0, 0.15, 0.01); const band = ROCK.map((sp, i) => { const c = char(s, sp, -0.45 + i * 0.3, 0.1, 0, 'smile'); c.scale.setScalar(0.28); c.position.set(-0.45 + i * 0.3, -0.35, 0.1); return c; });
+    const ls = caps(s, [['TOO PERFECT 🤔', 1.9, 0.6, { w: 2.0, h: 0.45, fg: CYAN }]]); const c = cam(34);
+    return { scene: s, camera: c, update(t) { img.material.emissiveIntensity = Math.max(0, Math.sin(t * 8)) * (t > 1.5 ? 0.5 : 0); g.position.x = t > 1.5 ? Math.sin(t * 40) * 0.02 : 0; capUpd(ls, t); look(c, [0, 0.2, 5.6], [0, 0.2, 0], 1); } }; }],
+  [37.26, () => { const s = plain('#0a0a12'); const ls = caps(s, [['THEN CAME', 0.6, 0.1, { w: 1.8, h: 0.42 }], ['THE TWIST', -0.1, 0.6, { w: 2.0, h: 0.6, fg: CYAN }]]); const c = cam(34);
+    return { scene: s, camera: c, update(t) { capUpd(ls, t); look(c, [0, 0.2, 6.6 - t * 0.4], [0, 0.2, 0], 1); } }; }],
+  [38.88, () => { const s = plain('#06101a'); grid(s); const band = ROCK.map((sp, i) => char(s, sp, -1.5 + i, 0, 0, 'neutral')); const bots = band.map((b, i) => { const r = robot(); r.scale.setScalar(0.8); put(s, r, b.position.x, 0, 0); r.visible = false; return r; });
+    const ls = caps(s, [['ADMITTED: AI-GENERATED', 4.4, 0.6, { w: 2.4, h: 0.45, fg: CYAN }], ['THE VELVET SUNDOWN', 3.85, 1.2, { w: 2.2, h: 0.36, fg: '#9a94a6' }]]); const c = cam(40);
+    return { scene: s, camera: c, update(t) { band.forEach((b, i) => { b.visible = t < 0.8 + i * 0.3; bots[i].visible = !b.visible; }); capUpd(ls, t); look(c, [0, 2.4, 9.0], [0, 2.0, 0], 1); } }; }],
+  [42.1, () => { const s = plain('#06101a'); grid(s); const r = robot(); s.add(r); const ls = caps(s, [['THE MUSIC ✓', 4.4, 0.1, { w: 1.9, h: 0.4, fg: CYAN }], ['THE VOICES ✓', 3.85, 0.9, { w: 1.9, h: 0.4, fg: CYAN }], ['THE BAND ITSELF ✓', 3.3, 1.8, { w: 2.3, h: 0.4, fg: CYAN }]]); const c = cam(38);
+    return { scene: s, camera: c, update(t) { r.rotation.y = t * 0.8; capUpd(ls, t); look(c, [0, 2.4, 8], [0, 2.0, 0], 1); } }; }],
+  [45.44, () => { const s = plain('#14141c'); const ls = caps(s, [['IT DIDN\'T STOP THERE', 0.2, 0.1, { w: 2.4, h: 0.5 }]]); const c = cam(34);
+    return { scene: s, camera: c, update(t) { capUpd(ls, t); look(c, [0, 0.2, 6.4], [0, 0.2, 0], 1); } }; }],
+  [47.12, () => { const s = plain('#0c1410'); const p = new THREE.Group(); s.add(p); put(p, B(1.8, 2.4, 0.02, '#f4ecd8')); put(p, txt('RECORD DEAL', { w: 1.5, h: 0.3, bg: '#f4ecd8', fg: INK, glow: 0.3 }), 0, 0.9, 0.02); for (let i = 0; i < 5; i++) put(p, B(1.4, 0.04, 0.02, '#9a9aa0'), 0, 0.4 - i * 0.22, 0.015); const sig = B(0.9, 0.05, 0.02, '#2a4ac8'); put(p, sig, 0, -0.9, 0.02); sig.scale.x = 0.01;
+    const coins = []; for (let i = 0; i < 20; i++) { const cn = mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.03, 10), GOLD, { metalness: 0.7, emissive: '#7a5a10', emissiveIntensity: 0.5 }); s.add(cn); coins.push(cn); }
+    const ls = caps(s, [['XANIA MONET (AI SINGER)', 2.2, 0.1, { w: 2.4, h: 0.38 }], ['REPORTEDLY: $ MILLIONS', -1.9, 2.0, { w: 2.4, h: 0.4, fg: GOLD }]]); const c = cam(36);
+    return { scene: s, camera: c, update(t) { sig.scale.x = Math.max(0.01, ease((t - 1.0) / 0.6)); coins.forEach((cn, i) => { const q = (t * 0.7 + rnd(i)) % 1; cn.position.set((rnd(i + 3) - 0.5) * 3, 3 - q * 6, 0.5); cn.rotation.set(t * 3 + i, t * 2, 0); cn.visible = t > 1.6; }); capUpd(ls, t); look(c, [0, 0.2, 8.4], [0, 0.1, 0], 1); } }; }],
+  [52.34, () => { const s = new THREE.Scene(); s.background = new THREE.Color('#e8a060'); lights(s, { hemi: 1.0, keyI: 1.2, key: '#ffc080' }); put(s, B(40, 0.1, 40, '#c8a060'), 0, 0, 0); const r = robot('#b8a88a'); s.add(r); const hat = new THREE.Group(); put(r.userData.h, hat, 0, 0.32, 0); put(hat, mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.04, 14), '#6a4a2a'), 0, 0, 0); put(hat, mesh(new THREE.CylinderGeometry(0.25, 0.3, 0.3, 10), '#6a4a2a'), 0, 0.15, 0); const gt = B(0.9, 0.3, 0.1, '#8a5a2a'); put(s, gt, 0.1, 1.1, 0.35); gt.rotation.z = 0.5;
+    const ls = caps(s, [['BREAKING RUST', 4.2, 0.2, { w: 2.2, h: 0.48, bg: '#5a3a1a', fg: '#ffe0b0' }], ['AI COUNTRY SINGER 🤠', 3.6, 0.9, { w: 2.3, h: 0.38 }]]); const c = cam(38);
+    return { scene: s, camera: c, update(t) { r.userData.h.rotation.z = Math.sin(t * 3) * 0.1; capUpd(ls, t); look(c, [0, 2.4, 7.6], [0, 2.0, 0], 1); } }; }],
+  [54.56, () => { const s = plain('#0e0e14'); const rows = []; for (let i = 0; i < 4; i++) { const r = txt(`${i + 2}   ● ● ● ● ●`, { w: 2.3, h: 0.42, bg: '#1e1e28', fg: '#5a5a70', glow: 0.5 }); put(s, r, 0, 0.7 - i * 0.55, 0); rows.push(r); } const e = txt('#1 "WALK MY WALK"', { w: 2.3, h: 0.46, bg: '#c8902a' }); put(s, e, 0, 1.3, 0.05);
+    const ls = caps(s, [['BILLBOARD SALES CHART', 2.2, 0.1, { w: 2.3, h: 0.4, fg: GOLD, bg: '#0e0e14' }], ['COUNTRY DIGITAL SONG SALES', -1.8, 1.4, { w: 2.4, h: 0.32, fg: '#9a94a6' }]]); const c = cam(34);
+    return { scene: s, camera: c, update(t) { e.scale.setScalar(pop(t, 0.6)); capUpd(ls, t); look(c, [0, 0.3, 7.6], [0, 0.3, 0], 1); } }; }],
+  [59.86, () => { const s = plain('#0c0c14'); const ph = phoneApp(s, '♪ NEW SONG', 0, 1.2); const tag = txt('AI-GENERATED', { w: 1.2, h: 0.28, bg: RED }); put(ph, tag, 0, -0.6, 0.1); const ls = caps(s, [['SOME APPS LABEL AI', -0.7, 0.2, { w: 2.3, h: 0.42 }]]); const c = cam(36);
+    return { scene: s, camera: c, update(t) { tag.scale.setScalar(pop(t, 0.8, 0.12)); capUpd(ls, t); look(c, [0, 1.0, 8.4], [0, 1.0, 0], 1); } }; }],
+  [62.8, () => { const s = plain('#14100c'); const rd = new THREE.Group(); s.add(rd); put(rd, B(2.0, 1.2, 0.6, '#8a5a3a')); put(rd, mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.05, 16), '#2a2a2a'), -0.4, 0, 0.31).rotation.x = Math.PI / 2; put(rd, B(0.7, 0.4, 0.05, '#e8d8a8'), 0.45, 0.15, 0.31);
+    const x1 = B(2.4, 0.15, 0.05, RED, { emissive: RED, emissiveIntensity: 0.8 }); x1.rotation.z = 0.5; put(s, x1, 0, 0, 0.5); const x2 = x1.clone(); x2.rotation.z = -0.5; s.add(x2); const hm = char(s, HUMAN, 0, -2, 0, 'sad'); hm.scale.setScalar(0.5); hm.position.set(1.3, -1.6, 0);
+    const ls = caps(s, [['RADIO: "NO AI" 📻', 1.6, 0.1, { w: 2.2, h: 0.42 }], ['ARTISTS ARE WORRIED', -1.9, 2.4, { w: 2.3, h: 0.4, fg: GOLD }]]); const c = cam(36);
+    return { scene: s, camera: c, update(t) { [x1, x2].forEach((x) => x.scale.x = Math.max(0.01, ease((t - 0.6) / 0.3))); capUpd(ls, t); look(c, [0, -0.1, 7.8], [0, -0.2, 0], 1); } }; }],
+  [67.24, () => { const s = plain('#06101a'); grid(s); const r = robot(); put(s, r, 0.9, 0, 0); r.rotation.y = -0.4; const hm = char(s, HUMAN, -0.9, 0, 0.4, 'sad'); const notes = []; for (let i = 0; i < 12; i++) { const n = txt('♪', { w: 0.35, h: 0.35, bg: '#06101a', fg: CYAN }); s.add(n); notes.push(n); }
+    const ls = caps(s, [['A HIT IN SECONDS...', 4.4, 0.1, { w: 2.3, h: 0.42, fg: CYAN }], ['WHAT ABOUT HUMANS?', 3.8, 2.4, { w: 2.3, h: 0.42, fg: GOLD }]]); const c = cam(38);
+    return { scene: s, camera: c, update(t) { notes.forEach((n, i) => { const q = (t * 1.5 + i / 12) % 1; n.position.set(0.9 + Math.sin(i) * q, 2.4 + q * 2, 0.2); }); capUpd(ls, t); look(c, [0, 2.4, 9.2], [0, 2.0, 0], 1); } }; }],
+  [71.8, () => { const s = plain('#0a0a12'); const r = robot(); put(s, r, 0.9, 0, 0); const hm = char(s, HUMAN, -0.9, 0, 0, 'neutral'); const ls = caps(s, [['AI ON THE CHARTS?', 4.4, 0.1, { w: 2.3, h: 0.45, fg: CYAN }], ['✅ ALLOW  or  ❌ BAN', 3.8, 2.4, { w: 2.4, h: 0.45 }]]); const c = cam(38);
+    return { scene: s, camera: c, update(t) { capUpd(ls, t); look(c, [0, 2.4, 9.4], [0, 2.0, 0], 1); } }; }],
+  [76.56, () => { const s = plain('#0a0a12'); const r = robot(); put(s, r, 0.9, 0, 0); const hm = char(s, HUMAN, -0.9, 0, 0, 'smile'); const ls = caps(s, [['WHAT DO YOU THINK?', 4.4, 0.1, { w: 2.3, h: 0.45, fg: INK, bg: GOLD }], ['COMMENT BELOW ↓', 3.8, 0.5, { w: 2.1, h: 0.4 }]]); const c = cam(38);
+    return { scene: s, camera: c, update(t) { capUpd(ls, t); look(c, [0, 2.4, 9.6 - t * 0.2], [0, 2.0, 0], 1); } }; }],
+];
+export const SHOTS = L.map(([a, f], i) => [a, i + 1 < L.length ? L[i + 1][0] : DURATION, f]);
+export const flash = (t) => (t >= 38.88 && t < 39.0 ? 1 : 0);
